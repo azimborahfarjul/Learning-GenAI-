@@ -273,9 +273,6 @@ if prompt:
 
     except Exception as e:
 
-        # Remove failed user message so it is not
-        # included in the next API request.
-
         if (
             st.session_state.messages
             and isinstance(st.session_state.messages[-1], HumanMessage)
