@@ -1,0 +1,264 @@
+
+DIJKSTRA'S ALGORITHM
+====================
+
+1. INTRODUCTION
+---------------
+
+Dijkstra's Algorithm is a Greedy Algorithm used to find the shortest
+distance from a single source vertex to all other vertices in a
+weighted graph.
+
+It works only when all edge weights are NON-NEGATIVE.
+
+It can be applied to both directed and undirected graphs.
+
+
+2. MAIN IDEA
+------------
+
+The main idea is to always process the vertex having the minimum
+known distance from the source.
+
+Steps:
+1. Initialize the distance of the source as 0.
+2. Initialize all other distances as infinity.
+3. Pick the vertex with the minimum distance.
+4. Visit all its adjacent vertices.
+5. Update their distances if a shorter path is found.
+6. Repeat until the priority queue becomes empty.
+
+
+3. RELAXATION
+-------------
+
+Relaxation means checking whether we can reach a vertex through
+another vertex with a shorter distance.
+
+For an edge u -> v having weight w:
+
+    if (dist[u] + w < dist[v])
+    {
+        dist[v] = dist[u] + w;
+    }
+
+Here:
+- dist[u] = shortest known distance to u.
+- dist[v] = shortest known distance to v.
+- w = edge weight between u and v.
+
+
+4. DATA STRUCTURE USED
+----------------------
+
+We generally use:
+
+1. Adjacency List:
+   To store the graph.
+
+2. Min Priority Queue:
+   To always extract the vertex with the minimum distance.
+
+Priority Queue stores:
+
+    {distance, vertex}
+
+In C++, we use:
+
+    priority_queue<
+        pair<long long, int>,
+        vector<pair<long long, int>>,
+        greater<pair<long long, int>>
+    > pq;
+
+
+5. C++ IMPLEMENTATION
+---------------------
+
+#include <bits/stdc++.h>
+using namespace std;
+
+const long long INF = 1e18;
+
+void dijkstra(int source, int n,
+              vector<vector<pair<int,int>>>& adj)
+{
+    vector<long long> dist(n, INF);
+
+    priority_queue<
+        pair<long long,int>,
+        vector<pair<long long,int>>,
+        greater<pair<long long,int>>
+    > pq;
+
+    dist[source] = 0;
+    pq.push({0, source});
+
+    while(!pq.empty())
+    {
+        auto [d, u] = pq.top();
+        pq.pop();
+
+        // Skip outdated entries
+        if(d != dist[u])
+            continue;
+
+        for(auto [v, w] : adj[u])
+        {
+            if(dist[u] + w < dist[v])
+            {
+                dist[v] = dist[u] + w;
+                pq.push({dist[v], v});
+            }
+        }
+    }
+
+    for(int i = 0; i < n; i++)
+    {
+        if(dist[i] == INF)
+            cout << i << " : Unreachable\n";
+        else
+            cout << i << " : " << dist[i] << '\n';
+    }
+}
+
+int main()
+{
+    int n, m;
+    cin >> n >> m;
+
+    vector<vector<pair<int,int>>> adj(n);
+
+    for(int i = 0; i < m; i++)
+    {
+        int u, v, w;
+        cin >> u >> v >> w;
+
+        adj[u].push_back({v, w});
+
+        // For an undirected graph:
+        // adj[v].push_back({u, w});
+    }
+
+    int source;
+    cin >> source;
+
+    dijkstra(source, n, adj);
+
+    return 0;
+}
+
+
+6. EXAMPLE
+-----------
+
+Consider the following weighted graph:
+
+    0 --4-- 1
+    |       |
+    1       1
+    |       |
+    2 --2-- 1? 
+
+Edge List:
+
+    0 -> 1 (weight 4)
+    0 -> 2 (weight 1)
+    2 -> 1 (weight 2)
+    1 -> 3 (weight 1)
+    2 -> 3 (weight 5)
+
+Source = 0
+
+Shortest distances:
+
+    dist[0] = 0
+    dist[1] = 3
+    dist[2] = 1
+    dist[3] = 4
+
+Shortest paths:
+
+    0 -> 2       = 1
+    0 -> 2 -> 1  = 3
+    0 -> 2 -> 1 -> 3 = 4
+
+
+7. TIME AND SPACE COMPLEXITY
+-----------------------------
+
+Using Adjacency List + Min Heap:
+
+Time Complexity:
+
+    O((V + E) log V)
+
+Space Complexity:
+
+    O(V + E)
+
+Where:
+    V = Number of vertices
+    E = Number of edges
+
+
+8. IMPORTANT POINTS
+--------------------
+
+1. Dijkstra is a Greedy Algorithm.
+2. It finds shortest distances from one source to all vertices.
+3. It does not work with negative edge weights.
+4. It works with directed and undirected graphs.
+5. A Min Heap helps select the vertex with minimum distance.
+6. Use long long to avoid integer overflow.
+7. Unreachable vertices will have distance INF.
+8. We can maintain a parent array to reconstruct the shortest path.
+
+
+9. WHY DOES DIJKSTRA NOT WORK WITH NEGATIVE WEIGHTS?
+----------------------------------------------------
+
+Dijkstra assumes that once a vertex is processed with the minimum
+distance, its distance will not become smaller later.
+
+Negative edges can violate this assumption.
+
+Therefore, Dijkstra does not guarantee correct answers when negative
+edge weights exist.
+
+Use Bellman-Ford when negative edge weights are present.
+
+
+10. COMPARISON WITH OTHER ALGORITHMS
+-------------------------------------
+
+BFS:
+- Used for unweighted graphs.
+- Time Complexity: O(V + E)
+
+Dijkstra:
+- Used for non-negative weighted graphs.
+- Time Complexity: O((V + E) log V)
+
+Bellman-Ford:
+- Supports negative edge weights.
+- Can detect negative weight cycles.
+- Time Complexity: O(V * E)
+
+Floyd-Warshall:
+- Finds shortest paths between every pair of vertices.
+- Time Complexity: O(V^3)
+
+
+11. WHEN TO USE DIJKSTRA?
+-------------------------
+
+Use Dijkstra when:
+
+1. The graph is weighted.
+2. All edge weights are non-negative.
+3. You need shortest paths from one source.
+4. You want an efficient solution using a priority queue.
+
+
+END OF NOTES

@@ -43,4 +43,5 @@ final_Prompt = prompt.invoke(
 )
 
 response = model.invoke(final_Prompt)
-print(response.text)
+data = parser.parse(response.text)
+print(data)
